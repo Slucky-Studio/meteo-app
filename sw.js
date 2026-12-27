@@ -1,5 +1,5 @@
-/* Meteo Glass – service worker. I segnaposto BUILD e PRECACHE vengono compilati da scripts/postexport.js */
-const VERSION = 'e4298e6b7b';
+/* Nimbo – service worker. I segnaposto BUILD e PRECACHE vengono compilati da scripts/postexport.js */
+const VERSION = '9b3e9eb80b';
 const SHELL = `meteo-shell-${VERSION}`;
 const DATA = 'meteo-data-v1';
 const IMG = 'meteo-img-v1';

@@ -1,7 +1,7 @@
 {
-  "name": "Meteo Glass",
-  "short_name": "Meteo",
-  "description": "Meteo in vetro liquido con dati reali: ARPA FVG e Open-Meteo.",
+  "name": "Nimbo",
+  "short_name": "Nimbo",
+  "description": "Il meteo con dati reali: ARPA FVG e Open-Meteo.",
   "lang": "it",
   "dir": "ltr",
   "start_url": "./",
