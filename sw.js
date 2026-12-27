@@ -1,5 +1,5 @@
 /* Meteo Glass – service worker. I segnaposto BUILD e PRECACHE vengono compilati da scripts/postexport.js */
-const VERSION = 'dae67f0d1c';
+const VERSION = 'e4298e6b7b';
 const SHELL = `meteo-shell-${VERSION}`;
 const DATA = 'meteo-data-v1';
 const IMG = 'meteo-img-v1';
