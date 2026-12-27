@@ -1,9 +1,9 @@
 /* Meteo Glass – service worker. I segnaposto BUILD e PRECACHE vengono compilati da scripts/postexport.js */
-const VERSION = '3af391b378';
+const VERSION = '750ec0a14b';
 const SHELL = `meteo-shell-${VERSION}`;
 const DATA = 'meteo-data-v1';
 const IMG = 'meteo-img-v1';
-const PRECACHE = ["./","./_expo/static/js/web/AppEntry-1b91700d1c9a9eb2930ddfa05f4b4328.js","./fonts/jost-latin-300-normal.woff2","./fonts/jost-latin-400-normal.woff2","./fonts/jost-latin-500-normal.woff2","./fonts/jost-latin-600-normal.woff2","./icons/apple-touch-icon.png","./icons/favicon-32.png","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./index.html","./manifest.json"];
+const PRECACHE = ["./","./_expo/static/js/web/AppEntry-f451b8df365c77115f13bc376589401f.js","./fonts/jost-latin-300-normal.woff2","./fonts/jost-latin-400-normal.woff2","./fonts/jost-latin-500-normal.woff2","./fonts/jost-latin-600-normal.woff2","./icons/apple-touch-icon.png","./icons/favicon-32.png","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./index.html","./manifest.json"];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -24,7 +24,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('message', (e) => { if (e.data === 'SKIP_WAITING') self.skipWaiting(); });
 
 const isApi = (u) =>
-  /weather\.googleapis\.com|open-meteo\.com|bigdatacloud\.net|meteo\.fvg\.it|osmer\.fvg\.it/.test(u.hostname);
+  /open-meteo\.com|bigdatacloud\.net|meteo\.fvg\.it|osmer\.fvg\.it/.test(u.hostname);
 const isImage = (u, req) =>
   req.destination === 'image' || /unsplash\.com|images\./.test(u.hostname);
 
