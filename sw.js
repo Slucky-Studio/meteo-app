@@ -1,9 +1,9 @@
 /* Meteo Glass – service worker. I segnaposto BUILD e PRECACHE vengono compilati da scripts/postexport.js */
-const VERSION = '9861b1a76d';
+const VERSION = '855f807d6e';
 const SHELL = `meteo-shell-${VERSION}`;
 const DATA = 'meteo-data-v1';
 const IMG = 'meteo-img-v1';
-const PRECACHE = ["./","./_expo/static/js/web/AppEntry-dfe8cfd6faa2145850dee56f75555a16.js","./icons/apple-touch-icon.png","./icons/favicon-32.png","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./index.html","./manifest.json","./metadata.json"];
+const PRECACHE = ["./","./_expo/static/js/web/AppEntry-2b45c531d80e605e672e172dcad7e077.js","./fonts/jost-latin-300-normal.woff2","./fonts/jost-latin-400-normal.woff2","./fonts/jost-latin-500-normal.woff2","./fonts/jost-latin-600-normal.woff2","./icons/apple-touch-icon.png","./icons/favicon-32.png","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./index.html","./manifest.json","./metadata.json"];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(

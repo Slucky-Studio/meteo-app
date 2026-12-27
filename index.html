@@ -24,45 +24,10 @@
       }
     </style>
   
-
-<meta name="theme-color" content="#1B1520" />
-<meta name="description" content="Meteo Glass – meteo in vetro liquido, dati ARPA FVG e Open-Meteo" />
-<link rel="manifest" href="/meteo-app/manifest.json" />
-
-<link rel="apple-touch-icon" href="/meteo-app/icons/apple-touch-icon.png" />
-<meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="Meteo" />
-<style>
-  html, body { background:#1B1520; overscroll-behavior:none; -webkit-tap-highlight-color:transparent; }
-  body { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
-  input, textarea { -webkit-user-select:text; user-select:text; }
-</style>
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('/meteo-app/sw.js', { scope: '/meteo-app/' }).then(function (reg) {
-      reg.addEventListener('updatefound', function () {
-        var w = reg.installing;
-        if (!w) return;
-        w.addEventListener('statechange', function () {
-          if (w.state === 'installed' && navigator.serviceWorker.controller) w.postMessage('SKIP_WAITING');
-        });
-      });
-    }).catch(function () {});
-    var reloaded = false;
-    navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (reloaded) return; reloaded = true; if (window.__swHadController) location.reload();
-    });
-    window.__swHadController = !!navigator.serviceWorker.controller;
-  });
-}
-</script>
-
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
 <meta name="theme-color" content="#1B1520" />
 <meta name="description" content="Meteo Glass – meteo in vetro liquido, dati ARPA FVG e Open-Meteo" />
+<link rel="preload" href="/meteo-app/fonts/jost-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="manifest" href="/meteo-app/manifest.json" />
 <link rel="icon" type="image/png" sizes="32x32" href="/meteo-app/icons/favicon-32.png" />
 <link rel="apple-touch-icon" href="/meteo-app/icons/apple-touch-icon.png" />
@@ -71,6 +36,10 @@ if ('serviceWorker' in navigator) {
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Meteo" />
 <style>
+  @font-face { font-family:'Jost'; font-weight:300; font-display:swap; src:url('/meteo-app/fonts/jost-latin-300-normal.woff2') format('woff2'); }
+  @font-face { font-family:'Jost'; font-weight:400; font-display:swap; src:url('/meteo-app/fonts/jost-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family:'Jost'; font-weight:500; font-display:swap; src:url('/meteo-app/fonts/jost-latin-500-normal.woff2') format('woff2'); }
+  @font-face { font-family:'Jost'; font-weight:600; font-display:swap; src:url('/meteo-app/fonts/jost-latin-600-normal.woff2') format('woff2'); }
   html, body { background:#1B1520; overscroll-behavior:none; -webkit-tap-highlight-color:transparent; }
   body { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   input, textarea { -webkit-user-select:text; user-select:text; }
@@ -104,6 +73,6 @@ if ('serviceWorker' in navigator) {
     </noscript>
     <!-- The root element for your Expo app. -->
     <div id="root"></div>
-  <script src="/meteo-app/_expo/static/js/web/AppEntry-dfe8cfd6faa2145850dee56f75555a16.js" defer></script>
+  <script src="/meteo-app/_expo/static/js/web/AppEntry-2b45c531d80e605e672e172dcad7e077.js" defer></script>
 </body>
 </html>
