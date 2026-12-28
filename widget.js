@@ -7,6 +7,7 @@ const APP_URL = "https://slucky-studio.github.io/meteo-app/"
 // ---------- Aspetto: gli stessi colori dell'app ----------
 const TEMI = {
   sun:   { key: "sun",   bg: "#4B9FBB", fg: "#111111", soft: 0.66, accent: "#D5B64B", ciao: "Buona giornata di", nome: "Sole" },
+  partly: { key: "partly", bg: "#6FA8AE", fg: "#111111", soft: 0.66, accent: "#D5B64B", accent2: "#F5EEF0", ciao: "Sole con qualche", nome: "Nuvola", breve: "Poco nuvoloso" },
   cloud: { key: "cloud", bg: "#93AFA5", fg: "#111111", soft: 0.66, accent: "#E7DCDF", ciao: "Una giornata di", nome: "Nuvole" },
   rain:  { key: "rain",  bg: "#233A4C", fg: "#FAEFE6", soft: 0.72, accent: "#92AFCB", ciao: "Una giornata di", nome: "Pioggia" },
   storm: { key: "storm", bg: "#18181B", fg: "#F1EBDD", soft: 0.70, accent: "#A65A5E", ciao: "Attenzione,", nome: "Temporale" },
@@ -15,14 +16,15 @@ const TEMI = {
   night: { key: "night", bg: "#1F2A4A", fg: "#F0EBD8", soft: 0.70, accent: "#E8DFBC", ciao: "Buona serata,", nome: "Notte" }
 }
 const VENTO_FORTE = 38
-const SF = { sun: "sun.max.fill", cloud: "cloud.fill", rain: "cloud.rain.fill", storm: "cloud.bolt.fill", wind: "wind", snow: "snowflake", night: "moon.stars.fill" }
+const SF = { sun: "sun.max.fill", partly: "cloud.sun.fill", cloud: "cloud.fill", rain: "cloud.rain.fill", storm: "cloud.bolt.fill", wind: "wind", snow: "snowflake", night: "moon.stars.fill" }
 
 function tema(codice, giorno, vento) {
   if (codice >= 95) return TEMI.storm
   if ((codice >= 71 && codice <= 77) || codice === 85 || codice === 86) return TEMI.snow
   if (codice >= 51) return TEMI.rain
   if (vento >= VENTO_FORTE) return TEMI.wind
-  if (codice > 1) return TEMI.cloud
+  if (codice > 2) return TEMI.cloud
+  if (codice >= 1) return giorno ? TEMI.partly : TEMI.night
   return giorno ? TEMI.sun : TEMI.night
 }
 
@@ -86,6 +88,20 @@ async function stazioneARPA(l) {
 }
 
 // ---------- Cielo: stessa lettura dell'app ----------
+// Icona di un giorno dalle ore 7-20: la pioggia vince se dura almeno 3 ore
+function iconaGiorno(base, ore, codici, nuvole) {
+  const idx = ore.map((t, i) => i).filter(i => { const h = Number(ore[i].slice(11, 13)); return h >= 7 && h <= 20 })
+  if (!idx.length) return base
+  const c = idx.map(i => codici[i]).filter(x => x !== null && x !== undefined)
+  const temporale = c.filter(x => x >= 95)
+  if (temporale.length) return Math.max(...temporale)
+  const bagnate = c.filter(x => x >= 51)
+  if (bagnate.length >= 3) return Math.max(...bagnate)
+  if (c.filter(x => x === 45 || x === 48).length * 2 >= c.length) return 45
+  const n = idx.map(i => nuvole[i]).filter(x => x !== null && x !== undefined)
+  return n.length ? daNuvole(n.reduce((a, b) => a + b, 0) / n.length) : base
+}
+
 // Nuvole del modello ECMWF; le velature alte contano poco.
 const STRATI = ["cloud_cover_low", "cloud_cover_mid", "cloud_cover_high"]
 const daNuvole = c => c < 20 ? 0 : c < 45 ? 1 : c < 75 ? 2 : 3
@@ -100,8 +116,8 @@ async function cieloECMWF(l) {
 }
 
 function applicaCielo(m, sky) {
-  if (!sky || !sky.time) return
   const H = m.hourly, D = m.daily
+  if (!sky || !sky.time) sky = { time: [] }
   const nuvole = H.time.map(t => {
     const i = sky.time.indexOf(t)
     const [a, b, c] = STRATI.map(k => i < 0 || !sky[k] ? null : sky[k][i])
@@ -113,8 +129,7 @@ function applicaCielo(m, sky) {
   // Icona del giorno dalle ore di luce; per oggi contano solo le ore che restano
   D.time.forEach((g, d) => {
     const ore = H.time.map((t, i) => i).filter(i => H.time[i].startsWith(g) && (d > 0 || i >= n))
-    const luce = ore.filter(i => H.is_day[i] === 1).map(i => nuvole[i]).filter(x => x !== null)
-    if (luce.length) D.weather_code[d] = correggi(D.weather_code[d], luce.reduce((a, b) => a + b, 0) / luce.length)
+    D.weather_code[d] = iconaGiorno(D.weather_code[d], ore.map(i => H.time[i]), ore.map(i => H.weather_code[i]), ore.map(i => nuvole[i]))
     const p = ore.map(i => H.precipitation_probability[i]).filter(x => x !== null)
     if (d === 0 && p.length) D.precipitation_probability_max[0] = Math.max(...p)
   })
@@ -299,6 +314,7 @@ function iconaMeteo(T, key, x, y, dim, col, bg) {
   const s = dim / 48, f = (a, b) => [x + a * s, y + b * s], c = (a, b, r, q) => T.cerchio(x + a * s, y + b * s, r * s, q || col)
   if (key === "sun") c(24, 24, 14)
   if (key === "night") { c(24, 24, 14); c(31, 19, 12, bg) }
+  if (key === "partly") { c(30, 18, 12); c(14, 32, 10, bg); c(25, 28, 13, bg); c(33, 34, 9, bg); c(14, 32, 8); c(25, 28, 11); c(33, 34, 7); T.svg("M14 33h19v7H14z", f, col) }
   if (key === "cloud") { c(17, 27, 9); c(28, 21, 11); c(35, 29, 8); T.svg("M15 36h20v-8H15z", f, col) }
   if (key === "rain") for (const g of [[14, 21, 7.5], [33, 17, 6], [27, 37, 7]]) T.svg(goccia(...g), f, col)
   if (key === "storm") T.svg("M28 3L12 27h9l-4 18 19-26h-10l5-16z", f, col)
@@ -323,6 +339,12 @@ function scena(T, t, s) {
   const c = (x, y, r, col) => T.cerchio(...f(x, y), r * s, col || A)
   let seme = 7; const caso = () => (seme = (seme * 16807) % 2147483647) / 2147483647
   const pezzi = Math.round(W * H / 1900)
+  if (t.key === "partly") {
+    c(400, -12, 238)
+    const n = t.accent2
+    c(238, 182, 46, n); c(308, 148, 72, n); c(384, 174, 58, n)
+    T.svg("M238 170 H470 V228 H238 Z", f, n)
+  }
   if (t.key === "sun") {
     for (const [r, q] of [[355, 0.38], [470, 0.24], [585, 0.13]]) T.anello(...f(400, -12), r * s, 1.6, m(q))
     c(400, -12, 238)
@@ -419,7 +441,7 @@ function disegna(M, formato) {
 
 // ---------- Schermata di blocco (colori decisi da iOS) ----------
 function blocco(w, M, tipo) {
-  if (tipo === "accessoryInline") { w.addText(gradi(M.temp) + " " + M.t.nome + " · " + M.luogo); return }
+  if (tipo === "accessoryInline") { w.addText(gradi(M.temp) + " " + (M.t.breve || M.t.nome) + " · " + M.luogo); return }
   if (tipo === "accessoryCircular") {
     w.addAccessoryWidgetBackground = true
     const s = w.addStack(); s.layoutVertically(); s.centerAlignContent()
@@ -429,7 +451,7 @@ function blocco(w, M, tipo) {
   }
   const a = w.addStack(); a.centerAlignContent()
   const i = a.addImage(SFSymbol.named(SF[M.t.key]).image); i.imageSize = new Size(18, 18); i.tintColor = Color.white(); a.addSpacer(5)
-  const x = a.addText(gradi(M.temp) + " " + M.t.nome); x.font = new Font("Futura-Bold", 17); x.lineLimit = 1; x.minimumScaleFactor = 0.6
+  const x = a.addText(gradi(M.temp) + " " + (M.t.breve || M.t.nome)); x.font = new Font("Futura-Bold", 17); x.lineLimit = 1; x.minimumScaleFactor = 0.6
   for (const r of [M.luogo + "  " + gradi(M.giorni[0].max) + " / " + gradi(M.giorni[0].min), "Pioggia " + M.pioggia + "%  Vento " + Math.round(M.vento)]) {
     const y = w.addText(r); y.font = new Font("Futura-Medium", 13); y.lineLimit = 1; y.minimumScaleFactor = 0.7
   }
