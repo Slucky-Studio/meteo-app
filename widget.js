@@ -88,13 +88,17 @@ async function stazioneARPA(l) {
 }
 
 // ---------- Cielo: stessa lettura dell'app ----------
-// Icona di un giorno: pioggia solo con almeno 4 ore dal 50% in su; il temporale basta che ci sia
+// Icona di un giorno: pioggia con almeno 8 ore dal 20% in su, o 4 ore dal 50%; il temporale basta che ci sia
 function iconaGiorno(base, codici, nuvole, prob, luce) {
   if (!codici.length) return base
   const temporale = codici.filter(x => x >= 95)
   if (temporale.length) return Math.max(...temporale)
-  const bagnate = codici.filter((x, i) => x >= 51 && (prob[i] === null || prob[i] === undefined || prob[i] >= 50))
-  if (bagnate.length >= 4) return Math.max(...bagnate)
+  const probabili = prob.filter(p => p !== null && p !== undefined && p >= 50).length
+  const gocce = prob.filter(p => p !== null && p !== undefined && p >= 20).length
+  if (probabili >= 4 || gocce >= Math.max(4, Math.min(8, Math.ceil(codici.length / 2)))) {
+    const bagnate = codici.filter(x => x >= 51)
+    return bagnate.length ? Math.max(...bagnate) : 61
+  }
   if (codici.filter(x => x === 45 || x === 48).length * 2 >= codici.length) return 45
   const ok = x => x !== null && x !== undefined
   let n = nuvole.filter((x, i) => ok(x) && luce[i])
