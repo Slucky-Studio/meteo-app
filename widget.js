@@ -88,18 +88,19 @@ async function stazioneARPA(l) {
 }
 
 // ---------- Cielo: stessa lettura dell'app ----------
-// Icona di un giorno dalle ore 7-20: la pioggia vince se dura almeno 3 ore
-function iconaGiorno(base, ore, codici, nuvole) {
-  const idx = ore.map((t, i) => i).filter(i => { const h = Number(ore[i].slice(11, 13)); return h >= 7 && h <= 20 })
-  if (!idx.length) return base
-  const c = idx.map(i => codici[i]).filter(x => x !== null && x !== undefined)
-  const temporale = c.filter(x => x >= 95)
+// Icona di un giorno: pioggia solo con almeno 4 ore dal 50% in su; il temporale basta che ci sia
+function iconaGiorno(base, codici, nuvole, prob, luce) {
+  if (!codici.length) return base
+  const temporale = codici.filter(x => x >= 95)
   if (temporale.length) return Math.max(...temporale)
-  const bagnate = c.filter(x => x >= 51)
-  if (bagnate.length >= 3) return Math.max(...bagnate)
-  if (c.filter(x => x === 45 || x === 48).length * 2 >= c.length) return 45
-  const n = idx.map(i => nuvole[i]).filter(x => x !== null && x !== undefined)
-  return n.length ? daNuvole(n.reduce((a, b) => a + b, 0) / n.length) : base
+  const bagnate = codici.filter((x, i) => x >= 51 && (prob[i] === null || prob[i] === undefined || prob[i] >= 50))
+  if (bagnate.length >= 4) return Math.max(...bagnate)
+  if (codici.filter(x => x === 45 || x === 48).length * 2 >= codici.length) return 45
+  const ok = x => x !== null && x !== undefined
+  let n = nuvole.filter((x, i) => ok(x) && luce[i])
+  if (!n.length) n = nuvole.filter(ok)
+  if (n.length) return daNuvole(n.reduce((a, b) => a + b, 0) / n.length)
+  return base >= 51 ? 3 : base
 }
 
 // Nuvole del modello ECMWF; le velature alte contano poco.
@@ -129,7 +130,7 @@ function applicaCielo(m, sky) {
   // Icona del giorno dalle ore di luce; per oggi contano solo le ore che restano
   D.time.forEach((g, d) => {
     const ore = H.time.map((t, i) => i).filter(i => H.time[i].startsWith(g) && (d > 0 || i >= n))
-    D.weather_code[d] = iconaGiorno(D.weather_code[d], ore.map(i => H.time[i]), ore.map(i => H.weather_code[i]), ore.map(i => nuvole[i]))
+    D.weather_code[d] = iconaGiorno(D.weather_code[d], ore.map(i => H.weather_code[i]), ore.map(i => nuvole[i]), ore.map(i => H.precipitation_probability[i]), ore.map(i => H.is_day[i] === 1))
     const p = ore.map(i => H.precipitation_probability[i]).filter(x => x !== null)
     if (d === 0 && p.length) D.precipitation_probability_max[0] = Math.max(...p)
   })
