@@ -45,7 +45,15 @@ function scrivi(n, o) { try { fm.writeString(fileDi(n), JSON.stringify(o)) } cat
 async function json(url) { const r = new Request(url); r.timeoutInterval = 10; return await r.loadJSON() }
 
 async function trovaLuogo(nome) {
-  if (nome.toLowerCase() === "aviano") return { nome: "Aviano", lat: 46.0679, lon: 12.5942 }
+  // "46.1234, 12.1234" (anche con il nome davanti): il punto esatto, come quello dell'app
+  const p = nome.match(/^(.*?)[\s@]*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)$/)
+  if (p) {
+    const l = { nome: p[1].trim() || "Aviano", lat: Number(p[2]), lon: Number(p[3]) }
+    // resta sul telefono, così vale anche per l'anteprima in Scriptable
+    if (l.nome.toLowerCase() === "aviano") scrivi("punto-aviano", l)
+    return l
+  }
+  if (nome.toLowerCase() === "aviano") return leggi("punto-aviano") || { nome: "Aviano", lat: 46.0679, lon: 12.5942 }
   const salvato = leggi("luogo-" + nome)
   if (salvato) return salvato
   // "Paris, Texas": la parte dopo la virgola aiuta a scegliere quella giusta
@@ -562,7 +570,7 @@ async function crea(formato, nome) {
 }
 
 // ---------- Avvio ----------
-// Parameter: "città", "tema" oppure "città; tema"
+// Parameter: "città", "tema" oppure "città; tema"; al posto della città anche "latitudine, longitudine"
 let citta = LOCALITA_BASE
 for (const parte of (args.widgetParameter || "").split(";").map(x => x.trim()).filter(x => x)) {
   const nome = parte.toLowerCase()
