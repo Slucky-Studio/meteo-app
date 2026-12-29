@@ -1,9 +1,9 @@
 /* Nimbo – service worker. I segnaposto BUILD e PRECACHE vengono compilati da scripts/postexport.js */
-const VERSION = '5e6b5878bf';
+const VERSION = '99e7754e4d';
 const SHELL = `meteo-shell-${VERSION}`;
 const DATA = 'meteo-data-v1';
 const IMG = 'meteo-img-v1';
-const PRECACHE = ["./","./_expo/static/js/web/AppEntry-cabf2674de20dae73862714b54a20f19.js","./fonts/caslon.woff2","./fonts/cinzel-latin-600-normal.woff2","./fonts/jost-latin-300-normal.woff2","./fonts/jost-latin-400-normal.woff2","./fonts/jost-latin-500-normal.woff2","./fonts/jost-latin-600-normal.woff2","./fonts/reggae-one-kanji.woff2","./fonts/reggae-one.woff2","./fonts/righteous.woff2","./fonts/silkscreen-latin-400-normal.woff2","./icons/apple-touch-icon.png","./icons/favicon-32.png","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./index.html","./manifest.json","./widget.js"];
+const PRECACHE = ["./","./_expo/static/js/web/AppEntry-b014187f47477b531ce4f23d13396df7.js","./fonts/caslon.woff2","./fonts/cinzel-latin-600-normal.woff2","./fonts/jost-latin-300-normal.woff2","./fonts/jost-latin-400-normal.woff2","./fonts/jost-latin-500-normal.woff2","./fonts/jost-latin-600-normal.woff2","./fonts/reggae-one-kanji.woff2","./fonts/reggae-one.woff2","./fonts/righteous.woff2","./fonts/silkscreen-latin-400-normal.woff2","./icons/apple-touch-icon.png","./icons/favicon-32.png","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./index.html","./manifest.json","./widget.js"];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(

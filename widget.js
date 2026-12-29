@@ -145,16 +145,33 @@ async function cieloSatellite(l, adesso) {
   return null
 }
 
+// Ad Aviano e dintorni la temperatura attuale viene dalla stazione ARPA di Vivaro
+async function stazioneVivaro(l) {
+  if (111.2 * Math.hypot(l.lat - 46.07, (l.lon - 12.59) * 0.694) > 10) return null
+  try {
+    const r = new Request("https://dev.meteo.fvg.it/xml/stazioni/VIV.xml")
+    r.timeoutInterval = 8
+    const x = await r.loadString()
+    const h = (x.match(/<meteo_data(?:\s[^>]*)?>([\s\S]*?)<\/meteo_data>/) || [])[1] || ""
+    const T = h.match(/<t180(?:\s[^>]*)?>\s*(-?[0-9.]+)\s*</)
+    const d = h.match(/<observation_time[^>]*>\s*(\d\d)\/(\d\d)\/(\d{4})\s+(\d\d)[.:](\d\d)/)
+    if (!T || !d) return null
+    const quando = Date.UTC(+d[3], d[2] - 1, +d[1], +d[4], +d[5])
+    // Lettura più vecchia di 3 ore: resta il modello
+    return Math.abs(Date.now() - quando) > 3 * 36e5 ? null : { temp: Number(T[1]), quando }
+  } catch (e) { return null }
+}
+
 async function scarica(l) {
   const u = "https://api.open-meteo.com/v1/forecast?latitude=" + l.lat + "&longitude=" + l.lon +
     "&timezone=auto&forecast_days=7&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,is_day" +
     "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset" +
     "&hourly=temperature_2m,relative_humidity_2m,weather_code,precipitation_probability,wind_speed_10m,is_day," + STRATI.join(",")
-  const [m, sky] = await Promise.all([json(u), cieloECMWF(l)])
+  const [m, sky, viv] = await Promise.all([json(u), cieloECMWF(l), stazioneVivaro(l)])
   if (!m.hourly || !m.daily || !m.current) throw new Error("dati incompleti")
   applicaCielo(m, sky)
   const sat = m.current.is_day === 1 ? await cieloSatellite(l, m.current.time) : null
-  return { quando: Date.now(), m, sat }
+  return { quando: Date.now(), m, sat, viv }
 }
 
 async function meteo(l) {
@@ -174,6 +191,7 @@ async function meteo(l) {
   const ora = vecchio
     ? { temp: H.temperature_2m[h], umid: H.relative_humidity_2m[h], vento: H.wind_speed_10m[h], cod: H.weather_code[h], giorno: H.is_day[h] === 1 }
     : { temp: C.temperature_2m, umid: C.relative_humidity_2m, vento: C.wind_speed_10m, cod: C.weather_code, giorno: C.is_day === 1 }
+  if (!vecchio && d.viv) ora.temp = d.viv.temp
   // Il satellite corregge solo il cielo (e la nebbia): pioggia e neve restano
   if (!vecchio && ora.giorno && d.sat !== null && d.sat !== undefined && [0, 1, 2, 3, 45, 48].includes(ora.cod)) ora.cod = d.sat
   const t = Object.assign({}, tema(ora.cod, ora.giorno, ora.vento))
