@@ -357,6 +357,15 @@ function temp(T, n, x, y, w, dim, col, o = {}) {
   return tot
 }
 
+// Dati vecchi (non si riesce a scaricare): freccia circolare e ora, piccole, accanto ai gradi
+function aggiornato(T, ora, x, y, col) {
+  const r = 2.9, cx = x + r, cy = y + 5.6, a = -30 * Math.PI / 180
+  const f = (u, v) => [u, v]
+  T.svg("M" + (cx + r * Math.cos(a)).toFixed(2) + " " + (cy + r * Math.sin(a)).toFixed(2) + " A" + r + " " + r + " 0 1 1 " + cx + " " + (cy - r), f, col, 0.9)
+  T.svg("M" + (cx + 2.4) + " " + (cy - r) + " L" + (cx - 0.4) + " " + (cy - r - 2) + " L" + (cx - 0.4) + " " + (cy - r + 2) + " Z", f, col)
+  T.testo(ora, x + 2 * r + 3, y, 30, 8, col)
+}
+
 // Goccia dell'app: cerchio con la punta in alto a destra
 function goccia(x, y, r) {
   const c = -43 * Math.PI / 180, R = 1.72 * r, o = Math.acos(r / R)
@@ -456,12 +465,13 @@ function disegna(M, formato) {
   const T = new Tela(w, h, Math.min(w / bw, h / bh)), t = M.t, F = t.fg, S = { alfa: t.soft }
   const W = T.w, X = 16, filo = misto(t.bg, F, 0.5)
   T.fondo(t.bg)
-  const luogo = M.vecchio ? M.luogo + " · " + M.vecchio : M.luogo
+  const luogo = M.luogo
+  const vecchio = (x, y) => { if (M.vecchio) aggiornato(T, M.vecchio, x, y, F) }
 
   if (formato === "small") {
     scena(T, t, 0.34)
     T.testo(luogo, X, 13, 88, 13, F, { tema: true })
-    temp(T, M.temp, X - 3, 34, 92, 62, F, { tema: true })
+    vecchio(X + 2 + temp(T, M.temp, X - 3, 34, 92, 62, F, { tema: true }), 79)
     T.testo(t.breve || t.nome, X, 109, 137, 17, F, { forte: true, tema: true })
     let dx = X + temp(T, M.giorni[0].max, X, 134, 40, 12.5, F, { alfa: t.soft, bg: t.bg })
     T.testo("/", dx + 3, 134, 10, 12.5, F, S)
@@ -471,7 +481,7 @@ function disegna(M, formato) {
   } else if (formato === "medium") {
     scena(T, t, 0.42)
     T.testo(luogo, X, 11, 108, 13, F, { tema: true })
-    temp(T, M.temp, X - 3, 21, 122, 56, F, { tema: true })
+    vecchio(X + temp(T, M.temp, X - 3, 21, M.vecchio ? 82 : 122, 56, F, { tema: true }), 66)
     T.testo(t.breve || t.nome, 140, 11, 112, 16, F, { forte: true, tema: true })
     const righe = [["pioggia", M.pioggia + "%"], ["vento", Math.round(M.vento) + " km/h"], ["umid", Math.round(M.umid) + "%"]]
     righe.forEach((r, i) => { segno(T, r[0], 139, 35 + i * 17, 15, F); T.testo(r[1], 159, 34.5 + i * 17, 74, 12, F) })
@@ -481,7 +491,7 @@ function disegna(M, formato) {
     scena(T, t, 0.62)
     T.testo(t.ciao, X + 2, 14, 160, 13, F, { tema: true })
     T.testo(t.nome, X + 2, 29, 175, 28, F, { forte: true, tema: true })
-    temp(T, M.temp, X - 2, 57, 200, 78, F, { tema: true })
+    vecchio(X + 3 + temp(T, M.temp, X - 2, 57, 200, 78, F, { tema: true }), 122)
     T.testo(luogo, X + 2, 151, 150, 16, F, { tema: true })
     T.testo(M.data, W - X - 172, 153, 170, 13, F, Object.assign({ al: "d", tema: true }, S))
     divisoria(T, 179, X, W - 2 * X, filo, t)
