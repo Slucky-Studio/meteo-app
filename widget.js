@@ -573,8 +573,15 @@ async function crea(formato, nome) {
 // Parameter: "città", "tema" oppure "città; tema"; al posto della città anche "latitudine, longitudine"
 let citta = LOCALITA_BASE
 for (const parte of (args.widgetParameter || "").split(";").map(x => x.trim()).filter(x => x)) {
-  const nome = parte.toLowerCase()
-  if (nome in NOMI_TEMI) SKIN = NOMI_TEMI[nome]; else citta = parte
+  // il tema vale anche dopo una virgola; "Paris, Texas" resta intero
+  const resto = []
+  for (const pezzetto of parte.split(",").map(x => x.trim()).filter(x => x)) {
+    const nome = pezzetto.toLowerCase().replace(/\s+/g, " ")
+    if (nome in NOMI_TEMI) SKIN = NOMI_TEMI[nome]
+    else if (nome === "carta nautica") SKIN = NOMI_TEMI["carta"]
+    else resto.push(pezzetto)
+  }
+  if (resto.length) citta = resto.join(", ")
 }
 if (config.runsInWidget || config.runsInAccessoryWidget) {
   const f = config.widgetFamily || "medium"
