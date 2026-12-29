@@ -186,7 +186,6 @@ async function meteo(l) {
     luogo: l.nome, t, ...ora, ore, giorni, pioggia: giorni[0].pioggia,
     alba: D.sunrise[g].slice(11), tramonto: D.sunset[g].slice(11),
     data: lunghi[oggi.getUTCDay()] + " " + oggi.getUTCDate() + " " + mesi[oggi.getUTCMonth()],
-    alle: new Date(d.quando + m.utc_offset_seconds * 1000).toISOString().slice(11, 16),
     vecchio: vecchio ? new Date(d.quando + m.utc_offset_seconds * 1000).toISOString().slice(11, 16) : null
   }
 }
@@ -457,7 +456,7 @@ function disegna(M, formato) {
   const T = new Tela(w, h, Math.min(w / bw, h / bh)), t = M.t, F = t.fg, S = { alfa: t.soft }
   const W = T.w, X = 16, filo = misto(t.bg, F, 0.5)
   T.fondo(t.bg)
-  const luogo = M.luogo + " · " + M.alle
+  const luogo = M.vecchio ? M.luogo + " · " + M.vecchio : M.luogo
 
   if (formato === "small") {
     scena(T, t, 0.34)
