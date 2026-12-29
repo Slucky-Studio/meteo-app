@@ -98,7 +98,12 @@ function applicaCielo(m, sky) {
   if (!sky || !sky.time) sky = { time: [] }
   const nuvole = H.time.map(t => {
     const i = sky.time.indexOf(t)
-    const [a, b, c] = STRATI.map(k => i < 0 || !sky[k] ? null : sky[k][i])
+    // come nell'app: ECMWF, e se manca le nuvole del modello di base
+    const j = H.time.indexOf(t)
+    const [a, b, c] = STRATI.map(k => {
+      const e = i < 0 || !sky[k] ? null : sky[k][i]
+      return e !== null && e !== undefined ? e : H[k] ? H[k][j] : null
+    })
     return a === null || b === null || c === null ? null : Math.max(a, b * 0.8, c * 0.15)
   })
   H.weather_code = H.weather_code.map((cod, i) => correggi(cod, nuvole[i]))
@@ -136,7 +141,7 @@ async function scarica(l) {
   const u = "https://api.open-meteo.com/v1/forecast?latitude=" + l.lat + "&longitude=" + l.lon +
     "&timezone=auto&forecast_days=7&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,is_day" +
     "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset" +
-    "&hourly=temperature_2m,relative_humidity_2m,weather_code,precipitation_probability,wind_speed_10m,is_day"
+    "&hourly=temperature_2m,relative_humidity_2m,weather_code,precipitation_probability,wind_speed_10m,is_day," + STRATI.join(",")
   const [m, sky] = await Promise.all([json(u), cieloECMWF(l)])
   if (!m.hourly || !m.daily || !m.current) throw new Error("dati incompleti")
   applicaCielo(m, sky)
