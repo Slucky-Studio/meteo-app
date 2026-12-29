@@ -167,6 +167,9 @@ async function scarica(l) {
   return { quando: Date.now(), m, sat }
 }
 
+// Nelle ore, le gocce compaiono solo dal 20% di probabilità in su, come nell'app
+const senzaGocce = (c, p) => ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) && p !== null && p !== undefined && p < 20 ? 3 : c
+
 async function meteo(l) {
   let d
   try { d = await scarica(l); scrivi("dati-" + l.nome + l.lat, d) }
@@ -191,7 +194,7 @@ async function meteo(l) {
   const ore = []
   for (let i = h; i < Math.min(h + 24, H.time.length); i++) ore.push({
     ora: i === h ? "Ora" : H.time[i].slice(11, 13), temp: i === h ? ora.temp : H.temperature_2m[i], pioggia: v(H.precipitation_probability[i], 0),
-    icona: i === h ? t.key : tema(H.weather_code[i], H.is_day[i] === 1, H.wind_speed_10m[i]).key
+    icona: i === h ? t.key : tema(senzaGocce(H.weather_code[i], H.precipitation_probability[i]), H.is_day[i] === 1, H.wind_speed_10m[i]).key
   })
   const nomi = ["Dom", "Lun", "Mar", "Mer", "Gio", "Ven", "Sab"]
   const giorni = []
