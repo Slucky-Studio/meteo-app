@@ -60,41 +60,6 @@ async function trovaLuogo(nome) {
   return l
 }
 
-// Stazioni ARPA FVG (le stesse dell'app)
-const STAZIONI = "UDI,46.06,13.23|G010,46.07,13.24|TRS,45.65,13.77|S006,45.63,13.8|MGG,45.6,13.77|SGO,45.73,13.75|A303,45.96,12.66|A325,45.96,12.61|A021,45.95,12.5|BRU,45.9,12.53|A050,46.07,12.59|A261,46.17,12.71|PIA,46.11,12.52|C665,46.11,12.9|SAN,45.91,12.85|VIV,46.07,12.79|D200,45.87,12.77|N705,45.94,13.62|N602,45.96,13.47|CAP,45.93,13.52|GRA,45.89,13.5|343400,45.8,13.53|FOS,45.74,13.47|GRM,45.68,13.39|LIG,45.68,13.13|PAL,45.79,13.09|TRZ,45.79,13.35|CER,45.82,13.34|J405,45.9,13.31|J209,45.82,13.28|TAL,45.9,13.11|COD,45.96,12.98|LAU,45.98,13.28|PRD,46.03,13.3|CIV,46.09,13.43|SPN,46.13,13.47|MAT,46.15,13.57|FAG,46.1,13.09|E200,46.15,13.01|G200,46.16,13.21|GEM,46.28,13.14|C503,46.33,13.14|MUS,46.32,13.28|C263,46.4,13.02|ENE,46.4,12.86|C156,46.52,12.92|ZON,46.5,12.92|C203,46.53,13.02|C150,46.57,12.79|FSP,46.41,12.58|C022,46.39,12.66|136,46.57,12.68|C411,46.4,13.31|C414,46.4,13.48|C304,46.51,13.35|TAR,46.51,13.58|CDP,46.43,13.57|LSR,46.47,13.53|C423,46.37,13.3|A463,46.19,12.56|A401,46.31,12.44|B001,46.27,12.37"
-
-async function stazioneARPA(l) {
-  if (l.lat < 45.55 || l.lat > 46.68 || l.lon < 12.28 || l.lon > 13.95) return null
-  let codice = null, min = 30
-  for (const s of STAZIONI.split("|")) {
-    const [c, a, o] = s.split(",")
-    const km = Math.hypot((a - l.lat) * 111.2, (o - l.lon) * 111.2 * Math.cos(l.lat * Math.PI / 180))
-    if (km < min) { min = km; codice = c }
-  }
-  if (!codice) return null
-  try {
-    const r = new Request("https://dev.meteo.fvg.it/xml/stazioni/" + codice + ".xml")
-    r.timeoutInterval = 8
-    const x = await r.loadString()
-    const pezzo = t => (x.match(new RegExp("<" + t + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + t + ">")) || [])[1] || ""
-    const ora = pezzo("meteo_data"), dì = pezzo("meteo_data_daily")
-    const num = (testo, t) => {
-      const m = testo.match(new RegExp("<" + t + "(?:\\s[^>]*)?>\\s*([-+]?[0-9.]+)\\s*</" + t + ">"))
-      return m ? Number(m[1]) : null
-    }
-    // Se la stazione è ferma da più di 3 ore non la uso
-    const d = ora.match(/<observation_time[^>]*>\s*(\d\d)\/(\d\d)\/(\d{4})\s+(\d\d)[.:](\d\d)/)
-    if (d && Math.abs(Date.now() - Date.UTC(+d[3], d[2] - 1, +d[1], +d[4], +d[5])) > 3 * 36e5) return null
-    const nuv = num(ora, "cloudiness"), tipo = num(ora, "prec_type"), mm = num(ora, "rr") || 0
-    let cod = null
-    if (tipo === 3) cod = mm > 1 ? 75 : 71
-    else if (tipo === 2) cod = 66
-    else if (tipo > 0 || mm > 0) cod = mm >= 4 ? 65 : mm >= 1 ? 63 : 61
-    else if (nuv >= 1 && nuv <= 5) cod = [0, 1, 2, 3, 3][Math.floor(nuv) - 1]
-    return { temp: num(ora, "t180"), umid: num(ora, "rh"), vento: num(ora, "v10"), cod, min: num(dì, "t180_min"), max: num(dì, "t180_max") }
-  } catch (e) { return null }
-}
-
 // ---------- Cielo: stessa lettura dell'app ----------
 // Icona di un giorno: pioggia con almeno 8 ore dal 20% in su, o 4 ore dal 50%; il temporale basta che ci sia
 function iconaGiorno(base, codici, nuvole, prob, luce) {
@@ -172,18 +137,18 @@ async function scarica(l) {
     "&timezone=auto&forecast_days=7&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,is_day" +
     "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset" +
     "&hourly=temperature_2m,relative_humidity_2m,weather_code,precipitation_probability,wind_speed_10m,is_day"
-  const [m, s, sky] = await Promise.all([json(u), stazioneARPA(l), cieloECMWF(l)])
+  const [m, sky] = await Promise.all([json(u), cieloECMWF(l)])
   if (!m.hourly || !m.daily || !m.current) throw new Error("dati incompleti")
   applicaCielo(m, sky)
   const sat = m.current.is_day === 1 ? await cieloSatellite(l, m.current.time) : null
-  return { quando: Date.now(), m, s, sat }
+  return { quando: Date.now(), m, sat }
 }
 
 async function meteo(l) {
   let d
   try { d = await scarica(l); scrivi("dati-" + l.nome + l.lat, d) }
   catch (e) { d = leggi("dati-" + l.nome + l.lat); if (!d) return null }
-  const { m, s } = d
+  const { m } = d
   const vecchio = Date.now() - d.quando > 45 * 6e4
   const adesso = new Date(Date.now() + m.utc_offset_seconds * 1000).toISOString().slice(0, 16)
   const H = m.hourly, D = m.daily
@@ -192,11 +157,10 @@ async function meteo(l) {
   const g = D.time.indexOf(adesso.slice(0, 10))
   if (g < 0) return null
   const v = (a, b) => a === null || a === undefined ? b : a
-  const st = !vecchio && s ? s : {}
   const C = m.current
   const ora = vecchio
     ? { temp: H.temperature_2m[h], umid: H.relative_humidity_2m[h], vento: H.wind_speed_10m[h], cod: H.weather_code[h], giorno: H.is_day[h] === 1 }
-    : { temp: v(st.temp, C.temperature_2m), umid: v(st.umid, C.relative_humidity_2m), vento: v(st.vento, C.wind_speed_10m), cod: v(st.cod, C.weather_code), giorno: C.is_day === 1 }
+    : { temp: C.temperature_2m, umid: C.relative_humidity_2m, vento: C.wind_speed_10m, cod: C.weather_code, giorno: C.is_day === 1 }
   // Il satellite corregge solo il cielo (e la nebbia): pioggia e neve restano
   if (!vecchio && ora.giorno && d.sat !== null && d.sat !== undefined && [0, 1, 2, 3, 45, 48].includes(ora.cod)) ora.cod = d.sat
   const t = Object.assign({}, tema(ora.cod, ora.giorno, ora.vento))
@@ -213,8 +177,8 @@ async function meteo(l) {
     max: D.temperature_2m_max[i], min: D.temperature_2m_min[i], pioggia: v(D.precipitation_probability_max[i], 0),
     icona: tema(D.weather_code[i], true, 0).key
   })
-  giorni[0].max = Math.max(v(st.max, -99), giorni[0].max, ora.temp)
-  giorni[0].min = Math.min(v(st.min, giorni[0].min), ora.temp)
+  giorni[0].max = Math.max(giorni[0].max, ora.temp)
+  giorni[0].min = Math.min(giorni[0].min, ora.temp)
   const mesi = ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"]
   const lunghi = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"]
   const oggi = new Date(adesso + ":00Z")
@@ -222,6 +186,7 @@ async function meteo(l) {
     luogo: l.nome, t, ...ora, ore, giorni, pioggia: giorni[0].pioggia,
     alba: D.sunrise[g].slice(11), tramonto: D.sunset[g].slice(11),
     data: lunghi[oggi.getUTCDay()] + " " + oggi.getUTCDate() + " " + mesi[oggi.getUTCMonth()],
+    alle: new Date(d.quando + m.utc_offset_seconds * 1000).toISOString().slice(11, 16),
     vecchio: vecchio ? new Date(d.quando + m.utc_offset_seconds * 1000).toISOString().slice(11, 16) : null
   }
 }
@@ -492,7 +457,7 @@ function disegna(M, formato) {
   const T = new Tela(w, h, Math.min(w / bw, h / bh)), t = M.t, F = t.fg, S = { alfa: t.soft }
   const W = T.w, X = 16, filo = misto(t.bg, F, 0.5)
   T.fondo(t.bg)
-  const luogo = M.vecchio ? M.luogo + " · " + M.vecchio : M.luogo
+  const luogo = M.luogo + " · " + M.alle
 
   if (formato === "small") {
     scena(T, t, 0.34)
