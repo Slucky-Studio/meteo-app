@@ -496,7 +496,7 @@ function disegna(M, formato) {
     T.testo(luogo, X, 11, 108, 13, F, { tema: true })
     vecchio(X + temp(T, M.temp, X - 3, 21, M.vecchio ? 82 : 122, 56, F, { tema: true }), 66)
     T.testo(t.breve || t.nome, 140, 11, 112, 16, F, { forte: true, tema: true })
-    const righe = [["pioggia", M.pioggia + "%"], ["vento", Math.round(M.vento) + " km/h"], ["umid", Math.round(M.umid) + "%"]]
+    const righe = [["vento", Math.round(M.vento) + " km/h"], ["pioggia", M.pioggia + "%"], ["umid", Math.round(M.umid) + "%"]]
     righe.forEach((r, i) => { segno(T, r[0], 139, 35 + i * 17, 15, F); T.testo(r[1], 159, 34.5 + i * 17, 74, 12, F) })
     divisoria(T, 94, X, W - 2 * X, filo, t)
     colonneOre(T, M, X - 8, W - X + 8, 101, 8, 1, false)
@@ -508,7 +508,7 @@ function disegna(M, formato) {
     T.testo(luogo, X + 2, 151, 150, 16, F, { tema: true })
     T.testo(M.data, W - X - 172, 153, 170, 13, F, Object.assign({ al: "d", tema: true }, S))
     divisoria(T, 179, X, W - 2 * X, filo, t)
-    const dati = [["pioggia", M.pioggia + "%", 58], ["vento", Math.round(M.vento) + " km/h", 80], ["umid", Math.round(M.umid) + "%", 58], ["alba", M.alba, 66], ["tramonto", M.tramonto, 66]]
+    const dati = [["vento", Math.round(M.vento) + " km/h", 80], ["pioggia", M.pioggia + "%", 58], ["umid", Math.round(M.umid) + "%", 58], ["alba", M.alba, 66], ["tramonto", M.tramonto, 66]]
     let x = X
     for (const [n, v, largo] of dati) { segno(T, n, x, 186, 16, F); T.testo(v, x + 18, 185.5, largo - 18, 12, F); x += largo }
     divisoria(T, 210, X, W - 2 * X, filo, t)
@@ -545,7 +545,7 @@ function blocco(w, M, tipo) {
   const a = w.addStack(); a.centerAlignContent()
   const i = a.addImage(SFSymbol.named(SF[M.t.key]).image); i.imageSize = new Size(18, 18); i.tintColor = Color.white(); a.addSpacer(5)
   const x = a.addText(gradi(M.temp) + " " + (M.t.breve || M.t.nome)); x.font = new Font("Futura-Bold", 17); x.lineLimit = 1; x.minimumScaleFactor = 0.6
-  for (const r of [M.luogo + "  " + gradi(M.giorni[0].max) + " / " + gradi(M.giorni[0].min), "Pioggia " + M.pioggia + "%  Vento " + Math.round(M.vento)]) {
+  for (const r of [M.luogo + "  " + gradi(M.giorni[0].max) + " / " + gradi(M.giorni[0].min), "Vento " + Math.round(M.vento) + "  Pioggia " + M.pioggia + "%"]) {
     const y = w.addText(r); y.font = new Font("Futura-Medium", 13); y.lineLimit = 1; y.minimumScaleFactor = 0.7
   }
 }
