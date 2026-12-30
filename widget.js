@@ -360,8 +360,8 @@ class Tela {
   testo(s, x, y, w, dim, col, o = {}) {
     if (o.tema && scrittaTema(this, s, x, y, w, dim, col, o)) return
     const k = this.k
-    // Non esiste un modo per misurare il testo: lo stimo e lo riduco se rischia di non starci
-    const largo = t => [...t].reduce((a, c) => a + (/[il.,:;'°| ]/.test(c) ? 0.32 : /[MWmw]/.test(c) ? 0.9 : /[A-Z%]/.test(c) ? 0.72 : 0.57), 0) * (o.forte ? 1.12 : 1)
+    // Non esiste un modo per misurare il testo: lo stimo per eccesso (il Futura dell'iPhone è largo) e lo riduco se rischia di non starci
+    const largo = t => [...t].reduce((a, c) => a + (/[il.,:;'| ]/.test(c) ? 0.32 : c === "°" || c === "-" || c === "/" ? 0.42 : /[MWmw]/.test(c) ? 0.95 : c === "%" ? 0.86 : /[A-Z]/.test(c) ? 0.74 : 0.62), 0) * (o.forte ? 1.12 : 1)
     if (largo(s) * dim > w) dim = Math.max(dim * 0.72, w / largo(s))
     while (largo(s) * dim > w && s.length > 3) s = s.replace(/…$/, "").slice(0, -1).trim() + "…"
     this.c.setFont(new Font(o.forte ? "Futura-Bold" : "Futura-Medium", dim * k))
@@ -511,9 +511,9 @@ function disegna(M, formato) {
     T.testo(t.breve || t.nome, X, 109, 137, 17, F, { forte: true, tema: true })
     let dx = X + temp(T, M.giorni[0].max, X, 134, 40, 12.5, F, { alfa: t.soft, bg: t.bg })
     T.testo("/", dx + 3, 134, 10, 12.5, F, S)
-    temp(T, M.giorni[0].min, dx + 12, 134, 40, 12.5, F, { alfa: t.soft, bg: t.bg })
+    const fineMin = dx + 12 + temp(T, M.giorni[0].min, dx + 12, 134, 40, 12.5, F, { alfa: t.soft, bg: t.bg })
     const lp = M.pioggiaDopo ? 68 : 35
-    segno(T, "pioggia", W - X - lp - 16, 134, M.pioggiaDopo ? 15 : 17, F)
+    if (fineMin < W - X - lp - 18) segno(T, "pioggia", W - X - lp - 16, 134, M.pioggiaDopo ? 15 : 17, F)
     T.testo(M.pioggia, W - X - lp + 1, 134, lp, M.pioggiaDopo ? 10 : 12.5, F, { al: "d" })
   } else if (formato === "medium") {
     scena(T, t, 0.42)
@@ -536,8 +536,8 @@ function disegna(M, formato) {
     let x = X
     for (const [n, v, largo] of dati) { segno(T, n, x, 186, 16, F); T.testo(v, x + 18, 185.5, largo - 18, 12, F); x += largo }
     divisoria(T, 210, X, W - 2 * X, filo, t)
-    colonneOre(T, M, X - 8, W - X + 8, 217, 8, 2, true)
-    divisoria(T, SKIN ? 282 : 288, X, W - 2 * X, filo, t)
+    colonneOre(T, M, X - 8, W - X + 8, SKIN ? 214 : 217, 8, 2, true)
+    divisoria(T, SKIN ? 283 : 288, X, W - 2 * X, filo, t)
     const gg = M.giorni.slice(0, 6), cw = (W - 2 * X + 16) / 6
     gg.forEach((d, i) => {
       const a = X - 8 + cw * i
