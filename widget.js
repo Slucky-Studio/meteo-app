@@ -371,6 +371,10 @@ class Tela {
   }
 }
 
+// Larghezze vere del Futura-Medium, misurate su iPhone (in parti del corpo del carattere)
+const LARGHI = { " ": 0.3, ":": 0.3, "/": 0.56, "%": 0.93, "-": 0.36, k: 0.52, m: 0.83, h: 0.58, d: 0.63, a: 0.62, l: 0.25, e: 0.55 }
+const misura = (s, dim) => [...s].reduce((a, c) => a + (LARGHI[c] || 0.62), 0) * dim
+
 // Il "°" di Futura resta staccato dal numero: lo disegno io, più vicino
 const cifre = n => String(Math.round(n))
 const larghezza = (s, dim) => [...s].reduce((a, c) => a + (c === "-" ? 0.32 : 0.55), 0) * dim
@@ -439,7 +443,8 @@ function scena(T, t, s) {
     // nei temi il disegno sta nell'angolo in alto a destra
     const g = GRAFICI[SKIN].art[t.key]
     const [largo, dx, dy] = s < 0.4 ? [64, 64, 2] : s < 0.5 ? [106, 106, -4] : [185, 170, -8]
-    return pezzo(T, g, T.w - dx, dy, largo / g.W, largo / g.W, t.fg, t.bg)
+    const q = (t.key === "storm" ? 0.88 : 1) * largo / g.W // il fulmine è il disegno più alto
+    return pezzo(T, g, T.w - dx, dy, q, q, t.fg, t.bg)
   }
   const W = T.w, H = T.h, A = t.accent, m = q => misto(t.bg, A, q)
   const giu = { rain: 142, snow: 142, wind: 142 }[t.key] || 47
@@ -508,15 +513,18 @@ function disegna(M, formato) {
     scena(T, t, 0.34)
     T.testo(luogo, X, 13, 88, 13, F, { tema: true })
     vecchio(X + 2 + temp(T, M.temp, X - 3, 34, 92, 62, F, { tema: true }), 79)
-    T.testo(t.breve || t.nome, X, 109, 137, 17, F, { forte: true, tema: true })
-    let dx = X + temp(T, M.giorni[0].max, X, 134, 40, 12.5, F, { alfa: t.soft, bg: t.bg })
-    T.testo("/", dx + 3, 134, 10, 12.5, F, S)
-    const fineMin = dx + 12 + temp(T, M.giorni[0].min, dx + 12, 134, 40, 12.5, F, { alfa: t.soft, bg: t.bg })
-    const lp = M.pioggiaDopo ? 68 : 35
-    if (fineMin < W - X - lp - 18) segno(T, "pioggia", W - X - lp - 16, 134, M.pioggiaDopo ? 15 : 17, F)
-    T.testo(M.pioggia, W - X - lp + 1, 134, lp, M.pioggiaDopo ? 10 : 12.5, F, { al: "d" })
+    // con l'ora a capo serve più aria tra il nome del tempo e la pioggia
+    const [perc, dalle] = M.pioggia.split(" dalle "), yp = dalle ? 131 : 134, ym = dalle ? 137 : 134
+    T.testo(t.breve || t.nome, X, dalle ? 105 : 109, 137, 17, F, { forte: true, tema: true })
+    let dx = X + temp(T, M.giorni[0].max, X, ym, 40, 12.5, F, { alfa: t.soft, bg: t.bg })
+    T.testo("/", dx + 3, ym, 10, 12.5, F, S)
+    temp(T, M.giorni[0].min, dx + 12, ym, 40, 12.5, F, { alfa: t.soft, bg: t.bg })
+    // "100% dalle 13" non ci sta accanto a minima e massima: l'ora va a capo
+    segno(T, "pioggia", W - X - misura(perc, 12.5) - 18, yp + 1, 15, F)
+    T.testo(perc, W - X - 45, yp, 45, 12.5, F, { al: "d" })
+    if (dalle) T.testo("dalle " + dalle, W - X - 60, 145, 60, 11, F, { al: "d" })
   } else if (formato === "medium") {
-    scena(T, t, 0.42)
+    scena(T, t, !SKIN && /rain|snow|storm/.test(t.key) ? 0.36 : 0.42) // gocce, fiocchi e fulmine non devono toccare la linea
     T.testo(luogo, X, 11, 108, 13, F, { tema: true })
     vecchio(X + temp(T, M.temp, X - 3, 21, M.vecchio ? 82 : 122, 56, F, { tema: true }), 66)
     T.testo(t.breve || t.nome, 140, 11, 112, 16, F, { forte: true, tema: true })
@@ -532,25 +540,34 @@ function disegna(M, formato) {
     T.testo(luogo, X + 2, 151, 150, 16, F, { tema: true })
     T.testo(M.data, W - X - 172, 153, 170, 13, F, Object.assign({ al: "d", tema: true }, S))
     divisoria(T, 179, X, W - 2 * X, filo, t)
-    const dati = [["vento", Math.round(M.vento) + " km/h", M.pioggiaDopo ? 66 : 80], ["pioggia", M.pioggia, M.pioggiaDopo ? 100 : 58], ["umid", Math.round(M.umid) + "%", M.pioggiaDopo ? 46 : 58], ["alba", M.alba, M.pioggiaDopo ? 58 : 66], ["tramonto", M.tramonto, M.pioggiaDopo ? 58 : 66]]
+    // Da bordo a bordo della linea, con lo stesso spazio tra un dato e l'altro
+    const dati = [["vento", Math.round(M.vento) + " km/h"], ["pioggia", M.pioggia], ["umid", Math.round(M.umid) + "%"], ["alba", M.alba], ["tramonto", M.tramonto]]
+    let corpo = 12.5, spazio = 0
+    const lato = () => corpo + 3.5, lungo = v => lato() + 3 + misura(v, corpo)
+    do { corpo -= 0.5; spazio = (W - 2 * X - dati.reduce((a, d) => a + lungo(d[1]), 0)) / 4 } while (spazio < 11 && corpo > 9.5)
     let x = X
-    for (const [n, v, largo] of dati) { segno(T, n, x, 186, 16, F); T.testo(v, x + 18, 185.5, largo - 18, 12, F); x += largo }
+    dati.forEach(([n, v], i) => {
+      segno(T, n, x, 194 - lato() / 2, lato(), F)
+      const y = 194.5 - corpo * 0.72
+      if (i === 4) T.testo(v, W - X - 60, y, 60, corpo, F, { al: "d" })
+      else T.testo(v, x + lato() + 3, y, 130, corpo, F)
+      x += lungo(v) + spazio
+    })
     divisoria(T, 210, X, W - 2 * X, filo, t)
-    colonneOre(T, M, X - 8, W - X + 8, SKIN ? 214 : 217, 8, 2, true)
-    divisoria(T, SKIN ? 283 : 288, X, W - 2 * X, filo, t)
+    colonneOre(T, M, X - 8, W - X + 8, SKIN ? 215 : 217, 8, 2, true)
+    divisoria(T, SKIN ? 286 : 288, X, W - 2 * X, filo, t)
     const gg = M.giorni.slice(0, 6), cw = (W - 2 * X + 16) / 6
     gg.forEach((d, i) => {
       const a = X - 8 + cw * i
       // nei temi c'è una riga in più: gocciolina e percentuale sopra l'icona, come nell'app
-      const [yn, yi, ym] = SKIN ? [288, 320, 343] : [294, 311, 335]
+      const [yn, yi, ym] = SKIN ? [293, 328, 353] : [297, 317, 345]
       T.testo(d.nome, a, yn, cw, 12, F, { al: "c", alfa: i ? t.soft : 1 })
       if (SKIN && d.pioggia >= 20) {
-        if (d.icona === "rain" || d.icona === "storm") T.testo(d.pioggia + "%", a, 305, cw, 9, F, { al: "c", forte: true })
-        else { T.svg(GOCCIA, (u, z) => [a + cw / 2 - 14 + u * 0.55, 307 + z * 0.55], F); T.testo(d.pioggia + "%", a + cw / 2 - 5, 305, 30, 9, F, { forte: true }) }
+        if (d.icona === "rain" || d.icona === "storm") T.testo(d.pioggia + "%", a, 310, cw, 9, F, { al: "c", forte: true })
+        else { T.svg(GOCCIA, (u, z) => [a + cw / 2 - 14 + u * 0.55, 312 + z * 0.55], F); T.testo(d.pioggia + "%", a + cw / 2 - 5, 310, 30, 9, F, { forte: true }) }
       }
       iconaMeteo(T, d.icona, a + cw / 2 - 12, yi, 24, F, t.bg)
       temp(T, d.max, a, ym, cw, 13, F, { al: "c" })
-      temp(T, d.min, a, SKIN ? 359 : 351, cw, 12, F, { al: "c", alfa: t.soft, bg: t.bg })
     })
   }
   return T.c.getImage()
