@@ -208,8 +208,16 @@ async function meteo(l) {
   const mesi = ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"]
   const lunghi = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"]
   const oggi = new Date(adesso + ":00Z")
+  // Pioggia di oggi: il picco delle ore che restano (dal 20% in su), se supera quella di adesso
+  const pioggiaOra = v(H.precipitation_probability[h], 0)
+  let picco = null
+  for (let i = h + 1; i < H.time.length && H.time[i].slice(0, 10) === adesso.slice(0, 10); i++) {
+    const p = v(H.precipitation_probability[i], 0)
+    if (!picco || p > picco.p) picco = { p, ora: H.time[i].slice(11, 13) }
+  }
+  const dopo = picco && picco.p >= 20 && picco.p > pioggiaOra
   return {
-    luogo: l.nome, t, ...ora, ore, giorni, pioggia: giorni[0].pioggia,
+    luogo: l.nome, t, ...ora, ore, giorni, pioggia: dopo ? picco.p + "% dalle " + picco.ora : pioggiaOra + "%", pioggiaDopo: dopo,
     alba: D.sunrise[g].slice(11), tramonto: D.sunset[g].slice(11),
     data: lunghi[oggi.getUTCDay()] + " " + oggi.getUTCDate() + " " + mesi[oggi.getUTCMonth()],
     vecchio: vecchio ? new Date(d.quando + m.utc_offset_seconds * 1000).toISOString().slice(11, 16) : null
@@ -502,14 +510,15 @@ function disegna(M, formato) {
     let dx = X + temp(T, M.giorni[0].max, X, 134, 40, 12.5, F, { alfa: t.soft, bg: t.bg })
     T.testo("/", dx + 3, 134, 10, 12.5, F, S)
     temp(T, M.giorni[0].min, dx + 12, 134, 40, 12.5, F, { alfa: t.soft, bg: t.bg })
-    segno(T, "pioggia", W - X - 51, 134, 17, F)
-    T.testo(M.pioggia + "%", W - X - 34, 134, 35, 12.5, F, { al: "d" })
+    const lp = M.pioggiaDopo ? 66 : 35
+    segno(T, "pioggia", W - X - lp - 16, 134, M.pioggiaDopo ? 15 : 17, F)
+    T.testo(M.pioggia, W - X - lp + 1, 134, lp, M.pioggiaDopo ? 11 : 12.5, F, { al: "d" })
   } else if (formato === "medium") {
     scena(T, t, 0.42)
     T.testo(luogo, X, 11, 108, 13, F, { tema: true })
     vecchio(X + temp(T, M.temp, X - 3, 21, M.vecchio ? 82 : 122, 56, F, { tema: true }), 66)
     T.testo(t.breve || t.nome, 140, 11, 112, 16, F, { forte: true, tema: true })
-    const righe = [["vento", Math.round(M.vento) + " km/h"], ["pioggia", M.pioggia + "%"], ["umid", Math.round(M.umid) + "%"]]
+    const righe = [["vento", Math.round(M.vento) + " km/h"], ["pioggia", M.pioggia], ["umid", Math.round(M.umid) + "%"]]
     righe.forEach((r, i) => { segno(T, r[0], 139, 35 + i * 17, 15, F); T.testo(r[1], 159, 34.5 + i * 17, 74, 12, F) })
     divisoria(T, 94, X, W - 2 * X, filo, t)
     colonneOre(T, M, X - 8, W - X + 8, 101, 8, 1, false)
@@ -521,7 +530,7 @@ function disegna(M, formato) {
     T.testo(luogo, X + 2, 151, 150, 16, F, { tema: true })
     T.testo(M.data, W - X - 172, 153, 170, 13, F, Object.assign({ al: "d", tema: true }, S))
     divisoria(T, 179, X, W - 2 * X, filo, t)
-    const dati = [["vento", Math.round(M.vento) + " km/h", 80], ["pioggia", M.pioggia + "%", 58], ["umid", Math.round(M.umid) + "%", 58], ["alba", M.alba, 66], ["tramonto", M.tramonto, 66]]
+    const dati = [["vento", Math.round(M.vento) + " km/h", M.pioggiaDopo ? 68 : 80], ["pioggia", M.pioggia, M.pioggiaDopo ? 92 : 58], ["umid", Math.round(M.umid) + "%", M.pioggiaDopo ? 48 : 58], ["alba", M.alba, M.pioggiaDopo ? 60 : 66], ["tramonto", M.tramonto, M.pioggiaDopo ? 60 : 66]]
     let x = X
     for (const [n, v, largo] of dati) { segno(T, n, x, 186, 16, F); T.testo(v, x + 18, 185.5, largo - 18, 12, F); x += largo }
     divisoria(T, 210, X, W - 2 * X, filo, t)
@@ -558,7 +567,7 @@ function blocco(w, M, tipo) {
   const a = w.addStack(); a.centerAlignContent()
   const i = a.addImage(SFSymbol.named(SF[M.t.key]).image); i.imageSize = new Size(18, 18); i.tintColor = Color.white(); a.addSpacer(5)
   const x = a.addText(gradi(M.temp) + " " + (M.t.breve || M.t.nome)); x.font = new Font("Futura-Bold", 17); x.lineLimit = 1; x.minimumScaleFactor = 0.6
-  for (const r of [M.luogo + "  " + gradi(M.giorni[0].max) + " / " + gradi(M.giorni[0].min), "Vento " + Math.round(M.vento) + "  Pioggia " + M.pioggia + "%"]) {
+  for (const r of [M.luogo + "  " + gradi(M.giorni[0].max) + " / " + gradi(M.giorni[0].min), "Vento " + Math.round(M.vento) + "  Pioggia " + M.pioggia]) {
     const y = w.addText(r); y.font = new Font("Futura-Medium", 13); y.lineLimit = 1; y.minimumScaleFactor = 0.7
   }
 }
