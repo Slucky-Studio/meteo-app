@@ -26,6 +26,9 @@ const GRAFICI = {"japan":{"colori":{"sun":["#EBE4CA","#1D1D1F"],"partly":["#E6E0
 // GRAFICI-FINE
 const SF = { sun: "sun.max.fill", partly: "cloud.sun.fill", cloud: "cloud.fill", rain: "cloud.rain.fill", storm: "cloud.bolt.fill", wind: "wind", snow: "snowflake", night: "moon.stars.fill" }
 
+// Icona della nebbia in ogni stile: nuvola con due strisce
+const NEBBIA = {"classic":{"W":48,"H":48,"e":[[0,"M25 20C25 24.42 21.42 28 17 28C12.58 28 9 24.42 9 20C9 15.58 12.58 12 17 12C21.42 12 25 15.58 25 20Z","f",0,0,1,0],[0,"M37 14.5C37 20.02 32.52 24.5 27 24.5C21.48 24.5 17 20.02 17 14.5C17 8.98 21.48 4.5 27 4.5C32.52 4.5 37 8.98 37 14.5Z","f",0,0,1,0],[0,"M41 21C41 24.87 37.87 28 34 28C30.13 28 27 24.87 27 21C27 17.13 30.13 14 34 14C37.87 14 41 17.13 41 21Z","f",0,0,1,0],[0,"M17 20L34 20L34 28L17 28Z","f",0,0,1,0],[0,"M7 35L33 35M15 43L41 43",0,"f",3.5,1,1]]},"japan":{"W":48,"H":48,"e":[[0,"M7.3 22.92L35.46 22.92C38.36 22.92 40.74 20.54 40.74 17.64C40.74 14.74 38.36 12.36 35.46 12.36C34.58 12.36 33.7 12.36 32.82 12.8C31.94 5.32 26.66 1.8 21.38 2.68C16.1 3.56 12.58 7.96 13.02 13.24C9.06 13.24 6.42 16.76 7.3 22.92ZM24.02 14.12C24.02 12.18 22.44 10.6 20.5 10.6C18.56 10.6 16.98 12.18 16.98 14.12C16.98 16.06 18.56 17.64 20.5 17.64L29.3 17.64",0,"f",3.2,1,1],[0,"M8 34L32 34M16 42L40 42",0,"f",3.2,1,1]]},"mosaic":{"W":48,"H":48,"e":[[0,"M12.64 26.42C8.02 26.17 4.41 22.22 4.66 17.6C4.91 12.98 8.86 9.37 13.48 9.62C14.66 4.83 18.77 1.47 23.64 1.22C28.52 1.05 32.97 4.16 34.48 8.78C39.35 8.78 43.3 12.73 43.3 17.6C43.3 22.47 39.35 26.42 34.48 26.42Z","f",0,0,1,0],[0,"M2 5.5L46 5.5M2 15.5L46 15.5M15 0L15 5.5M27 0L27 5.5M10 5.5L10 15.5M21 5.5L21 15.5M32 5.5L32 15.5M15 15.5L15 27M27 15.5L27 27M38 15.5L38 27",0,"b",1.3,1,0],[2,"f",1,[13,33.5,17,4.6,0,28.5,33.5,11,4.6,0,20.5,42,11,4.6,0,36,42,17,4.6,0]]]},"pixel":{"W":9,"H":9,"e":[[2,"f",1,[3.5,0.5,1,1,0,4.5,0.5,1,1,0,5.5,0.5,1,1,0,2.5,1.5,1,1,0,3.5,1.5,1,1,0,4.5,1.5,1,1,0,5.5,1.5,1,1,0,6.5,1.5,1,1,0,1.5,2.5,1,1,0,2.5,2.5,1,1,0,3.5,2.5,1,1,0,4.5,2.5,1,1,0,5.5,2.5,1,1,0,6.5,2.5,1,1,0,7.5,2.5,1,1,0,0.5,3.5,1,1,0,1.5,3.5,1,1,0,2.5,3.5,1,1,0,3.5,3.5,1,1,0,4.5,3.5,1,1,0,5.5,3.5,1,1,0,6.5,3.5,1,1,0,7.5,3.5,1,1,0,8.5,3.5,1,1,0,1.5,4.5,1,1,0,2.5,4.5,1,1,0,3.5,4.5,1,1,0,4.5,4.5,1,1,0,5.5,4.5,1,1,0,6.5,4.5,1,1,0,7.5,4.5,1,1,0,0.5,6.5,1,1,0,1.5,6.5,1,1,0,2.5,6.5,1,1,0,3.5,6.5,1,1,0,4.5,6.5,1,1,0,5.5,6.5,1,1,0,3.5,8.5,1,1,0,4.5,8.5,1,1,0,5.5,8.5,1,1,0,6.5,8.5,1,1,0,7.5,8.5,1,1,0,8.5,8.5,1,1,0]]]},"bauhaus":{"W":48,"H":48,"e":[[0,"M4 26C4 18.8 9.8 13 17 13C24.2 13 30 18.8 30 26Z","f",0,0,1,0],[0,"M21 26C21 19.9 25.9 15 32 15C38.1 15 43 19.9 43 26Z","f",0,0,1,0],[0,"M14 19C14 12.9 18.9 8 25 8C31.1 8 36 12.9 36 19Z","f",0,0,1,0],[2,"f",1,[20,32.5,32,5,0,28,41.5,32,5,0]]]},"chart":{"W":48,"H":48,"e":[[0,"M14.52 25.74C10.57 25.49 7.55 22.13 7.8 18.18C8.05 14.23 11.41 11.21 15.36 11.46C16.62 7.6 19.98 4.91 24.01 4.49C28.04 4.15 31.91 6.25 33.84 9.78C38.21 9.53 41.99 12.97 42.24 17.34C42.49 21.71 39.05 25.49 34.68 25.74Z",0,"f",2.6,1,1],[0,"M7 34L33 34M15 42L41 42",0,"f",2.6,1,1]]}}
+
 function tema(codice, giorno, vento) {
   if (codice >= 95) return TEMI.storm
   if ((codice >= 71 && codice <= 77) || codice === 85 || codice === 86) return TEMI.snow
@@ -35,6 +38,8 @@ function tema(codice, giorno, vento) {
   if (codice >= 1) return giorno ? TEMI.partly : TEMI.night
   return giorno ? TEMI.sun : TEMI.night
 }
+
+const icona = (c, giorno, vento) => { const k = tema(c, giorno, vento).key; return k === "cloud" && (c === 45 || c === 48) ? "fog" : k }
 
 // ---------- Dati ----------
 const fm = FileManager.local()
@@ -194,14 +199,14 @@ async function meteo(l) {
   const ore = []
   for (let i = h; i < Math.min(h + 24, H.time.length); i++) ore.push({
     ora: i === h ? "Ora" : H.time[i].slice(11, 13), temp: i === h ? ora.temp : H.temperature_2m[i], pioggia: v(H.precipitation_probability[i], 0),
-    icona: i === h ? t.key : tema(senzaGocce(H.weather_code[i], H.precipitation_probability[i]), H.is_day[i] === 1, H.wind_speed_10m[i]).key
+    icona: i === h ? (t.key === "cloud" && t.nome === "Nebbia" ? "fog" : t.key) : icona(senzaGocce(H.weather_code[i], H.precipitation_probability[i]), H.is_day[i] === 1, H.wind_speed_10m[i])
   })
   const nomi = ["Dom", "Lun", "Mar", "Mer", "Gio", "Ven", "Sab"]
   const giorni = []
   for (let i = g; i < D.time.length; i++) giorni.push({
     nome: i === g ? "Oggi" : nomi[new Date(D.time[i] + "T12:00:00Z").getUTCDay()],
     max: D.temperature_2m_max[i], min: D.temperature_2m_min[i], pioggia: v(D.precipitation_probability_max[i], 0),
-    icona: tema(D.weather_code[i], true, 0).key
+    icona: icona(D.weather_code[i], true, 0)
   })
   giorni[0].max = Math.max(giorni[0].max, ora.temp)
   giorni[0].min = Math.min(giorni[0].min, ora.temp)
@@ -414,6 +419,7 @@ function goccia(x, y, r) {
 }
 
 function iconaMeteo(T, key, x, y, dim, col, bg) {
+  if (key === "fog") { const g = NEBBIA[SKIN || "classic"], q = dim / g.W; return pezzo(T, g, x, y, q, q, col, bg) }
   if (SKIN) { const g = GRAFICI[SKIN].glifi[key], q = dim / g.W; return pezzo(T, g, x, y, q, q, col, bg) }
   const s = dim / 48, f = (a, b) => [x + a * s, y + b * s], c = (a, b, r, q) => T.cerchio(x + a * s, y + b * s, r * s, q || col)
   if (key === "sun") c(24, 24, 14)
