@@ -208,16 +208,18 @@ async function meteo(l) {
   const mesi = ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"]
   const lunghi = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"]
   const oggi = new Date(adesso + ":00Z")
-  // Pioggia di oggi: il picco delle ore che restano (dal 20% in su), se supera quella di adesso
+  // Pioggia di oggi: se più tardi sale di almeno 20 punti, la prima ora dal 50% in su (o il picco, se resta sotto)
   const pioggiaOra = v(H.precipitation_probability[h], 0)
-  let picco = null
+  let picco = null, probabile = null
   for (let i = h + 1; i < H.time.length && H.time[i].slice(0, 10) === adesso.slice(0, 10); i++) {
     const p = v(H.precipitation_probability[i], 0)
     if (!picco || p > picco.p) picco = { p, ora: H.time[i].slice(11, 13) }
+    if (!probabile && p >= 50 && p >= pioggiaOra + 20) probabile = { p, ora: H.time[i].slice(11, 13) }
   }
-  const dopo = picco && picco.p >= 20 && picco.p > pioggiaOra
+  const dopo = picco && picco.p >= pioggiaOra + 20
+  const scelta = probabile || picco
   return {
-    luogo: l.nome, t, ...ora, ore, giorni, pioggia: dopo ? picco.p + "% dalle " + picco.ora : pioggiaOra + "%", pioggiaDopo: dopo,
+    luogo: l.nome, t, ...ora, ore, giorni, pioggia: dopo ? scelta.p + "% dalle " + scelta.ora : pioggiaOra + "%", pioggiaDopo: dopo,
     alba: D.sunrise[g].slice(11), tramonto: D.sunset[g].slice(11),
     data: lunghi[oggi.getUTCDay()] + " " + oggi.getUTCDate() + " " + mesi[oggi.getUTCMonth()],
     vecchio: vecchio ? new Date(d.quando + m.utc_offset_seconds * 1000).toISOString().slice(11, 16) : null
