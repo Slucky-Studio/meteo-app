@@ -512,16 +512,16 @@ function disegna(M, formato) {
     let dx = X + temp(T, M.giorni[0].max, X, 134, 40, 12.5, F, { alfa: t.soft, bg: t.bg })
     T.testo("/", dx + 3, 134, 10, 12.5, F, S)
     temp(T, M.giorni[0].min, dx + 12, 134, 40, 12.5, F, { alfa: t.soft, bg: t.bg })
-    const lp = M.pioggiaDopo ? 66 : 35
+    const lp = M.pioggiaDopo ? 68 : 35
     segno(T, "pioggia", W - X - lp - 16, 134, M.pioggiaDopo ? 15 : 17, F)
-    T.testo(M.pioggia, W - X - lp + 1, 134, lp, M.pioggiaDopo ? 11 : 12.5, F, { al: "d" })
+    T.testo(M.pioggia, W - X - lp + 1, 134, lp, M.pioggiaDopo ? 10 : 12.5, F, { al: "d" })
   } else if (formato === "medium") {
     scena(T, t, 0.42)
     T.testo(luogo, X, 11, 108, 13, F, { tema: true })
     vecchio(X + temp(T, M.temp, X - 3, 21, M.vecchio ? 82 : 122, 56, F, { tema: true }), 66)
     T.testo(t.breve || t.nome, 140, 11, 112, 16, F, { forte: true, tema: true })
     const righe = [["vento", Math.round(M.vento) + " km/h"], ["pioggia", M.pioggia], ["umid", Math.round(M.umid) + "%"]]
-    righe.forEach((r, i) => { segno(T, r[0], 139, 35 + i * 17, 15, F); T.testo(r[1], 159, 34.5 + i * 17, 74, 12, F) })
+    righe.forEach((r, i) => { segno(T, r[0], 139, 35 + i * 17, 15, F); T.testo(r[1], 159, 34.5 + i * 17, 100, 12, F) })
     divisoria(T, 94, X, W - 2 * X, filo, t)
     colonneOre(T, M, X - 8, W - X + 8, 101, 8, 1, false)
   } else {
@@ -532,7 +532,7 @@ function disegna(M, formato) {
     T.testo(luogo, X + 2, 151, 150, 16, F, { tema: true })
     T.testo(M.data, W - X - 172, 153, 170, 13, F, Object.assign({ al: "d", tema: true }, S))
     divisoria(T, 179, X, W - 2 * X, filo, t)
-    const dati = [["vento", Math.round(M.vento) + " km/h", M.pioggiaDopo ? 68 : 80], ["pioggia", M.pioggia, M.pioggiaDopo ? 92 : 58], ["umid", Math.round(M.umid) + "%", M.pioggiaDopo ? 48 : 58], ["alba", M.alba, M.pioggiaDopo ? 60 : 66], ["tramonto", M.tramonto, M.pioggiaDopo ? 60 : 66]]
+    const dati = [["vento", Math.round(M.vento) + " km/h", M.pioggiaDopo ? 66 : 80], ["pioggia", M.pioggia, M.pioggiaDopo ? 100 : 58], ["umid", Math.round(M.umid) + "%", M.pioggiaDopo ? 46 : 58], ["alba", M.alba, M.pioggiaDopo ? 58 : 66], ["tramonto", M.tramonto, M.pioggiaDopo ? 58 : 66]]
     let x = X
     for (const [n, v, largo] of dati) { segno(T, n, x, 186, 16, F); T.testo(v, x + 18, 185.5, largo - 18, 12, F); x += largo }
     divisoria(T, 210, X, W - 2 * X, filo, t)
