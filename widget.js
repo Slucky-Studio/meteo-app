@@ -80,7 +80,7 @@ async function trovaLuogo(nome) {
 }
 
 // ---------- Cielo: stessa lettura dell'app ----------
-// Icona di un giorno: pioggia con almeno 8 ore dal 20% in su, o 4 ore dal 50%; il temporale basta che ci sia
+// Icona di un giorno (ore 07-22): pioggia con almeno 8 ore dal 20% in su, o 4 ore dal 50%; il temporale basta che ci sia
 function iconaGiorno(base, codici, nuvole, prob, luce) {
   if (!codici.length) return base
   const temporale = codici.filter(x => x >= 95)
@@ -151,7 +151,10 @@ function applicaCielo(m, sky) {
   // Icona del giorno dalle ore di luce; per oggi contano solo le ore che restano
   D.time.forEach((g, d) => {
     const ore = H.time.map((t, i) => i).filter(i => H.time[i].startsWith(g) && (d > 0 || i >= n))
-    D.weather_code[d] = iconaGiorno(D.weather_code[d], ore.map(i => H.weather_code[i]), ore.map(i => nuvole[i]), ore.map(i => H.precipitation_probability[i]), ore.map(i => H.is_day[i] === 1))
+    // Contano le ore dalle 07 alle 22; se per oggi sono finite, resta solo il cielo delle ore che mancano
+    const fascia = ore.filter(i => H.time[i].slice(11, 13) >= "07" && H.time[i].slice(11, 13) <= "22")
+    const q = fascia.length ? fascia : ore, asciutto = x => fascia.length || x < 51 ? x : 3
+    D.weather_code[d] = iconaGiorno(asciutto(D.weather_code[d]), q.map(i => asciutto(H.weather_code[i])), q.map(i => nuvole[i]), fascia.map(i => H.precipitation_probability[i]), q.map(i => H.is_day[i] === 1))
     const p = ore.map(i => H.precipitation_probability[i]).filter(x => x !== null)
     if (d === 0 && p.length) D.precipitation_probability_max[0] = Math.max(...p)
   })
